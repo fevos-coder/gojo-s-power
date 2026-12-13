@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "hollowpower",
+  "version": "${version}",
+  "name": "Hollow Power",
+  "description": "H chaple: ure jao, red + purple power banao, merge kore chure dao, 200 block sob destroy.",
+  "authors": ["You"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.hollowpower.HollowPowerMod"],
+    "client": ["com.hollowpower.client.HollowPowerClient"]
+  },
+  "mixins": ["hollowpower.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}
