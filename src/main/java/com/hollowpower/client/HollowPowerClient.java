@@ -12,6 +12,8 @@ import net.minecraft.client.util.InputUtil;
 import net.minecraft.util.math.Vec3d;
 import org.lwjgl.glfw.GLFW;
 
+import java.util.UUID;
+
 public class HollowPowerClient implements ClientModInitializer {
     private static KeyBinding activateKey;
 
@@ -30,6 +32,12 @@ public class HollowPowerClient implements ClientModInitializer {
             client.execute(() -> CinematicCamera.onState(client, phase, tick, anchor, aim, wave, cinematic));
         });
 
+        ClientPlayNetworking.registerGlobalReceiver(HollowPowerMod.POSE_PACKET, (client, handler, buf, sender) -> {
+            UUID id = buf.readUuid();
+            int pose = buf.readUnsignedByte();
+            client.execute(() -> PoseClient.set(id, pose));
+        });
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (activateKey.wasPressed()) {
                 if (client.player == null) continue;
@@ -39,6 +47,9 @@ public class HollowPowerClient implements ClientModInitializer {
             CinematicCamera.tick(client);
         });
 
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> CinematicCamera.stop(client));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            CinematicCamera.stop(client);
+            PoseClient.clear();
+        });
     }
 }

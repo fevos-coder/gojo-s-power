@@ -10,6 +10,7 @@ public class HollowPowerMod implements ModInitializer {
     public static final String MOD_ID = "hollowpower";
     public static final Identifier ACTIVATE_PACKET = new Identifier(MOD_ID, "activate");
     public static final Identifier STATE_PACKET = new Identifier(MOD_ID, "state");
+    public static final Identifier POSE_PACKET = new Identifier(MOD_ID, "pose");
 
     @Override
     public void onInitialize() {

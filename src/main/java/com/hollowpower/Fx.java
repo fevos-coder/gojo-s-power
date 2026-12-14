@@ -12,6 +12,8 @@ import org.joml.Vector3f;
 
 /** Particle + sound helper. Sob particle "force" mode e pathano hoy jate dur theke o dekha jay. */
 final class Fx {
+    static final DustParticleEffect BLUE       = dust(0.15f, 0.50f, 1.00f, 1.7f);
+    static final DustParticleEffect BLUE_BIG   = dust(0.15f, 0.50f, 1.00f, 3.2f);
     static final DustParticleEffect RED        = dust(1.00f, 0.04f, 0.06f, 1.7f);
     static final DustParticleEffect RED_BIG    = dust(1.00f, 0.04f, 0.06f, 3.2f);
     static final DustParticleEffect PURPLE     = dust(0.62f, 0.10f, 1.00f, 1.7f);

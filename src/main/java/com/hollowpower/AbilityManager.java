@@ -30,6 +30,7 @@ final class AbilityManager {
         Ability a = ACTIVE.get(p.getUuid());
         if (a == null) return;
         a.release(p, false);                       // NoGravity player data te save hoye na thake
+        a.clearPose();
         if (a.phase != Ability.IMPACT) ACTIVE.remove(p.getUuid());
     }
 }

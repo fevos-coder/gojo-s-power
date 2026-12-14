@@ -7,12 +7,14 @@ import net.minecraft.util.math.Vec3d;
 import java.util.Random;
 
 /**
- * Auto cinematic camera. Server theke prottek tick e state ase (phase, projectile/impact position, wave radius).
- * Phase onujayi alada alada "shot" e camera smooth bhabe ghure/dour dey:
- *  0 CHARGE : nicher low angle theke orbit kore uthte thaka character ke dekhay
- *  1 MERGE  : pase theke close-up, duita orb merge howa
- *  2 FLIGHT : projectile er pichone theke follow
- *  3 IMPACT : pase theke wide crane shot, wave jotoi barbe camera totoi dure + upore soriye jabe
+ * Auto cinematic camera. Server theke prottek tick e state ase (phase, tick, projectile/impact position, wave radius).
+ *  0 LIFT   : niche theke low-angle, uthte thaka character
+ *  1 BLUE   : dan pase theke wide shot, bam pase blue orb
+ *  2 RED    : samne theke, character er pichone theke red orb berie ashe
+ *  3 MERGE  : samne close-up, duita orb mile purple, dui hat samne
+ *  4 PURPLE : pase theke hat + orb, shesh e hat er jholok e zoom
+ *  5 FLIGHT : projectile er pichone theke follow
+ *  6 IMPACT : wide crane shot, wave barle camera dure + upore soriye jay
  */
 public final class CinematicCamera {
     public record Frame(double x, double y, double z, float yaw, float pitch) {}
@@ -74,41 +76,71 @@ public final class CinematicCamera {
         if (!active) return;
         if (mc.player == null) { stop(mc); return; }
 
-        Vec3d subject = mc.player.getPos().add(0, 1.0, 0);
+        Vec3d feet = mc.player.getPos();
+        Vec3d body = feet.add(0, 1.2, 0);
         Vec3d h = new Vec3d(aim.x, 0, aim.z);
         h = h.lengthSquared() < 1.0E-4 ? new Vec3d(0, 0, 1) : h.normalize();
-        Vec3d side = new Vec3d(-h.z, 0, h.x);
+        Vec3d side = new Vec3d(-h.z, 0, h.x);                 // character er dan dik
 
         Vec3d camT, lookT;
         double smooth;
+        double u;
 
         switch (phase) {
-            case 0 -> {                                       // CHARGE: low-angle orbit
-                double u = Math.min(1.0, phaseTick / 70.0);
+            case 0 -> {                                       // LIFT
+                u = Math.min(1.0, phaseTick / 30.0);
                 double ang = MathHelper.lerp(u, 1.35, 0.45);
-                double dist = MathHelper.lerp(u, 7.5, 5.0);
-                camT = subject.add(h.multiply(Math.cos(ang) * dist)).add(side.multiply(Math.sin(ang) * dist))
-                        .add(0, MathHelper.lerp(u, -0.9, 0.6), 0);
-                lookT = subject.add(0, 0.5, 0);
+                double dist = MathHelper.lerp(u, 7.5, 5.5);
+                camT = body.add(h.multiply(Math.cos(ang) * dist)).add(side.multiply(Math.sin(ang) * dist))
+                        .add(0, MathHelper.lerp(u, -1.0, 0.4), 0);
+                lookT = body.add(0, 0.4, 0);
                 smooth = 0.12;
-                shake = 0.01 + 0.03 * u;
+                shake = 0.01 + 0.02 * u;
             }
-            case 1 -> {                                       // MERGE: side close-up
-                double u = Math.min(1.0, phaseTick / 40.0);
-                double dist = MathHelper.lerp(u, 7.0, 4.0);
-                Vec3d orb = mc.player.getEyePos().add(aim.multiply(3.2));
-                camT = subject.add(side.multiply(dist)).add(h.multiply(1.5)).add(0, 0.9 - 0.4 * u, 0);
-                lookT = orb;
-                smooth = 0.15;
-                shake = 0.05 + 0.12 * u;
+            case 1 -> {                                       // BLUE
+                u = Math.min(1.0, phaseTick / 30.0);
+                Vec3d blue = body.add(side.multiply(-3.2)).add(h.multiply(1.2));
+                camT = body.add(side.multiply(MathHelper.lerp(u, 6.5, 5.0))).add(h.multiply(MathHelper.lerp(u, 5.5, 4.5))).add(0, 0.6, 0);
+                lookT = body.lerp(blue, 0.65);
+                smooth = 0.10;
+                shake = 0.03 + 0.04 * u;
             }
-            case 2 -> {                                       // FLIGHT: projectile ke follow
+            case 2 -> {                                       // RED
+                u = Math.min(1.0, phaseTick / 30.0);
+                camT = body.add(h.multiply(MathHelper.lerp(u, 8.0, 6.5))).add(side.multiply(-1.5)).add(0, 1.0, 0);
+                lookT = body.add(0, 0.3, 0);
+                smooth = 0.10;
+                shake = 0.05;
+            }
+            case 3 -> {                                       // MERGE
+                u = Math.min(1.0, phaseTick / 40.0);
+                Vec3d center = mc.player.getEyePos().add(aim.multiply(3.4));
+                camT = body.add(h.multiply(MathHelper.lerp(u, 7.0, 4.0))).add(side.multiply(0.5)).add(0, 0.7, 0);
+                lookT = center;
+                smooth = 0.12;
+                shake = 0.06 + 0.10 * u;
+            }
+            case 4 -> {                                       // PURPLE
+                Vec3d hand = feet.add(0, 1.35, 0).add(side.multiply(0.4)).add(aim.multiply(0.9));
+                Vec3d orb = mc.player.getEyePos().add(aim.multiply(3.4));
+                if (phaseTick < 18) {
+                    double d = MathHelper.lerp(phaseTick / 18.0, 5.0, 3.5);
+                    camT = hand.add(side.multiply(d)).add(aim.multiply(-0.5)).add(0, 0.3, 0);
+                    lookT = hand.lerp(orb, 0.5);
+                } else {                                      // hat er jholok e zoom
+                    camT = hand.add(side.multiply(2.0)).add(aim.multiply(-0.3)).add(0, 0.2, 0);
+                    lookT = hand.add(aim.multiply(0.6));
+                }
+                smooth = 0.2;
+                shake = 0.10 + 0.12 * Math.min(1.0, phaseTick / 30.0);
+            }
+            case 5 -> {                                       // FLIGHT
                 camT = anchor.subtract(aim.multiply(11)).add(side.multiply(4)).add(0, 3, 0);
                 lookT = anchor.add(aim.multiply(6));
                 smooth = 0.35;
                 shake = 0.15;
             }
-            default -> {                                      // IMPACT: wide crane shot
+            default -> {                                      // IMPACT
                 double dist = Math.min(40 + wave * 0.65, 110);
                 double up = Math.min(14 + wave * 0.35, 70);
                 camT = anchor.add(side.multiply(dist)).subtract(h.multiply(10)).add(0, up, 0);
