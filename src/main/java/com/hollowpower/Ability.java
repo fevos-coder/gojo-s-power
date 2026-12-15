@@ -36,7 +36,7 @@ import java.util.UUID;
 final class Ability {
     static final int LIFT = 0, BLUE = 1, RED = 2, MERGE = 3, PURPLE = 4, FLIGHT = 5, IMPACT = 6;
 
-    private static final double ORB_SIDE = 3.2;      // body theke orb er doorotto (pase)
+    private static final double ORB_SIDE = 2.8;      // body theke orb er doorotto (pase)
 
     private final UUID owner;
     private final ServerWorld world;
@@ -114,11 +114,11 @@ final class Ability {
     // ------------------------------------------------------------------ 1 BLUE
     private void blue(ServerPlayerEntity p) {
         int t = phaseTick++;
-        setPose(2);
+        setPose(1);
         hold(p, 0.0);
         double u = Math.min(1.0, t / (double) HollowConfig.BLUE_TICKS);
         Vec3d b = bluePos(body(p));
-        double r = 0.15 + 0.6 * u;
+        double r = 0.2 + 1.0 * u;
         Fx.orb(world, b, r, Fx.BLUE, Fx.BLUE_BIG);
         Fx.spawn(world, ParticleTypes.SOUL_FIRE_FLAME, b, 4, 1.4, 0.05);
         Fx.spawn(world, ParticleTypes.PORTAL, b, 8, 1.8, 0.7);          // charo dik theke tane
@@ -131,17 +131,17 @@ final class Ability {
     // ------------------------------------------------------------------ 2 RED
     private void red(ServerPlayerEntity p) {
         int t = phaseTick++;
-        setPose(3);
+        setPose(1);
         hold(p, 0.0);
         double u = Math.min(1.0, t / (double) HollowConfig.RED_TICKS);
         double e = u * u * (3 - 2 * u);
         Vec3d body = body(p);
         Vec3d b = bluePos(body);
         Vec3d rd = redPos(body, e);                              // pichone theke ghure pase
-        Fx.orb(world, b, 0.75, Fx.BLUE, Fx.BLUE_BIG);
+        Fx.orb(world, b, 1.2, Fx.BLUE, Fx.BLUE_BIG);
         Fx.spawn(world, ParticleTypes.SOUL_FIRE_FLAME, b, 3, 1.2, 0.05);
 
-        double r = 0.15 + 0.6 * u;
+        double r = 0.2 + 1.0 * u;
         Fx.orb(world, rd, r, Fx.RED, Fx.RED_BIG);
         Fx.spawn(world, Fx.RED_BIG, rd.subtract(fwd.multiply(0.3)), 6, 0.6, 0);   // ghurar somoy lej
         Fx.spawn(world, ParticleTypes.PORTAL, rd, 8, 1.8, 0.7);
@@ -157,17 +157,17 @@ final class Ability {
     // ------------------------------------------------------------------ 3 MERGE
     private void merge(ServerPlayerEntity p) {
         int t = phaseTick++;
-        setPose(4);                                              // dui hat samne (Gojo pose)
+        setPose(1);                                              // dui hat chest e jora (Gojo pose)
         hold(p, 0.0);
         int T = HollowConfig.MERGE_TICKS;
         double u = Math.min(1.0, t / (double) T);
         double e = u * u * (3 - 2 * u);
 
         Vec3d body = body(p);
-        Vec3d center = p.getEyePos().add(aim.multiply(3.4));
+        Vec3d center = p.getEyePos().add(aim.multiply(3.0));
         Vec3d bp = bluePos(body).lerp(center, e);
         Vec3d rp = redPos(body, 1.0).lerp(center, e);
-        double r = 0.75 + 0.2 * u;
+        double r = 1.2;
         Fx.orb(world, bp, r, Fx.BLUE, Fx.BLUE_BIG);
         Fx.orb(world, rp, r, Fx.RED, Fx.RED_BIG);
         Fx.spawn(world, ParticleTypes.SOUL_FIRE_FLAME, bp, 3, 1.0, 0.05);
@@ -190,11 +190,11 @@ final class Ability {
         int t = phaseTick++;
         int T = HollowConfig.PURPLE_TICKS;
         boolean glint = t >= T - 12;
-        setPose(glint ? 5 : 4);                                  // shesh e dan hat samne, palm khola
+        setPose(glint ? 3 : 2);                                  // age hat mukher kache tola, tarpor samne extend
         hold(p, 0.0);
         double u = Math.min(1.0, t / (double) T);
 
-        Vec3d center = p.getEyePos().add(aim.multiply(3.4));
+        Vec3d center = p.getEyePos().add(aim.multiply(3.0));
         double r = 1.0 + 0.9 * u;
         Fx.orb(world, center, r, Fx.PURPLE, Fx.PURPLE_BIG);
         Fx.orb(world, center, r * 0.6, Fx.VOID, Fx.VOID);
@@ -202,11 +202,18 @@ final class Ability {
         Fx.spawn(world, ParticleTypes.ELECTRIC_SPARK, center, 8, r, 0.3);
         if (t % 5 == 0) Fx.sound(world, center, SoundEvents.BLOCK_BEACON_AMBIENT, 4f, 0.5f + (float) u);
 
-        if (glint) {                                             // hat er samne alor jholok
+        if (glint) {                                             // hat er samne alor jholok + bijli
             Vec3d tip = handTip(p);
+            Vec3d shoulder = p.getPos().add(0, 1.4, 0).add(right.multiply(0.35));
             int k = t - (T - 12);
             Fx.spawn(world, ParticleTypes.END_ROD, tip, 4 + k, 0.25, 0.06);
-            Fx.spawn(world, ParticleTypes.ELECTRIC_SPARK, tip, 4, 0.2, 0.3);
+            Fx.spawn(world, Fx.PURPLE_BIG, tip, 6, 0.2, 0);
+            Fx.spawn(world, ParticleTypes.ELECTRIC_SPARK, tip, 10, 0.3, 0.6);
+            for (int i = 0; i < 8; i++) {                        // hat theke sharir porjonto bijli
+                Vec3d pt = shoulder.lerp(tip, rng.nextDouble()).add(
+                        (rng.nextDouble() - 0.5) * 0.5, (rng.nextDouble() - 0.5) * 0.5, (rng.nextDouble() - 0.5) * 0.5);
+                Fx.spawn(world, ParticleTypes.ELECTRIC_SPARK, pt, 1, 0.05, 0.1);
+            }
             if (k == 6 || k == 11) Fx.spawn(world, ParticleTypes.FLASH, tip.add(aim.multiply(0.4)), 1, 0, 0);
             if (k == 6) Fx.sound(world, tip, SoundEvents.ENTITY_FIREWORK_ROCKET_TWINKLE, 5f, 1.5f);
         }
@@ -226,7 +233,7 @@ final class Ability {
     // ------------------------------------------------------------------ 5 FLIGHT
     private void flight(ServerPlayerEntity p) {
         phaseTick++;
-        setPose(5);
+        setPose(3);
         hold(p, 0.0);
         Vec3d from = proj;
         Vec3d to = from.add(aim.multiply(HollowConfig.PROJECTILE_SPEED));
@@ -341,19 +348,19 @@ final class Ability {
     }
 
     private Vec3d body(ServerPlayerEntity p) {
-        return p.getPos().add(0, 1.2, 0);
+        return p.getPos().add(0, 1.4, 0);
     }
 
     /** Blue orb: character er bam pase. */
     private Vec3d bluePos(Vec3d body) {
-        return body.add(right.multiply(-ORB_SIDE)).add(fwd.multiply(1.2));
+        return body.add(right.multiply(-ORB_SIDE)).add(fwd.multiply(0.8));
     }
 
     /** Red orb: u=0 e pichone, u=1 e dan pase. Majhe ghure ashe. */
     private Vec3d redPos(Vec3d body, double u) {
         double a = Math.PI - (Math.PI / 2) * u;
         Vec3d dir = fwd.multiply(Math.cos(a)).add(right.multiply(Math.sin(a)));
-        return body.add(dir.multiply(ORB_SIDE)).add(fwd.multiply(1.2 * u));
+        return body.add(dir.multiply(ORB_SIDE)).add(fwd.multiply(0.8 * u));
     }
 
     /** Dan hater agha (approximate). */

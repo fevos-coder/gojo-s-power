@@ -8,18 +8,16 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Ability cholar somoy player er hat er pose. Server pose id pathay, ekhane smooth bhabe hat ghure jay.
- * Pose: 0 none, 1 lift, 2 blue (bam hat pase), 3 red (dui hat pase), 4 merge (dui hat samne), 5 launch (dan hat samne).
+ * Ability cholar somoy player er hat er pose (video dekhe).
+ * 1 = dui hat chest e jora (blue/red ashar somoy), 2 = dan hat mukher kache tola, 3 = dan hat samne extend (launch).
  * Prottek pose = { R pitch, R yaw, R roll,  L pitch, L yaw, L roll }  (radian)
  */
 public final class PoseClient {
     private static final float[][] POSES = {
             {0f, 0f, 0f, 0f, 0f, 0f},
-            {-0.2f, 0f, 0.6f, -0.2f, 0f, -0.6f},          // 1 lift: hat ektu pase
-            {-0.1f, 0f, 0.35f, -0.5f, 0f, -1.35f},         // 2 blue: bam hat blue er dike
-            {-0.5f, 0f, 1.35f, -0.5f, 0f, -1.35f},         // 3 red: dui hat dui pase
-            {-1.45f, -0.45f, 0f, -1.45f, 0.45f, 0f},       // 4 merge: dui hat samne mile
-            {-1.57f, -0.05f, 0.1f, -0.5f, 0.5f, -0.2f}     // 5 launch: dan hat samne
+            {-1.2f, -0.5f, 0f, -1.2f, 0.5f, 0f},        // 1 hat chest e jora
+            {-2.1f, -0.15f, 0.1f, -1.2f, 0.7f, 0f},     // 2 dan hat mukher kache, bam hat chest e
+            {-1.6f, 0f, 0.05f, -0.9f, 0.8f, 0.1f}      // 3 dan hat pura samne, bam hat chest e
     };
 
     private static final Map<UUID, Integer> TARGET = new HashMap<>();
